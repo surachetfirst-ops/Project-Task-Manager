@@ -1,0 +1,1334 @@
+/* --- 1. การตั้งค่าพื้นฐาน (Root & Base) --- */
+:root {
+    --sidebar-width: 250px;
+    --sidebar-collapsed-width: 70px;
+    --primary-color: #6161ff;
+    --bg-color: #f4f7f9;
+    --text-main: #333;
+    --text-muted: #888;
+    --white: #ffffff;
+    --border-color: #eee;
+    --logout-red: #d93025;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+}
+
+/* --- 2. หน้า Login (อ้างอิง Process 1.0) --- */
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.login-form {
+    background: var(--white);
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    width: 320px;
+    text-align: center;
+}
+
+.login-form input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.login-form button {
+    width: 100%;
+    padding: 12px;
+    background: #2c3e50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* --- 3. เลย์เอาต์หลักหน้า Dashboard --- */
+.dashboard-body {
+    display: flex;
+}
+
+.sidebar {
+    width: var(--sidebar-collapsed-width); /* 70px */
+    background-color: #f3f3f3;
+    height: 100vh;
+    border-right: 1px solid #ddd;
+    position: fixed;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar:hover {
+    width: var(--sidebar-width); /* 250px */
+    box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+}
+
+.sidebar-top {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center; /* จัดโลโก้ให้อยู่กลางตอนหด */
+    background: #fff;
+    border-bottom: 1px solid #eee;
+}
+
+.logo-area {
+    font-weight: bold;
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center; /* บังคับกึ่งกลาง */
+    gap: 10px;
+}
+
+.nav-menu {
+    padding-top: 20px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: 48px;
+    color: #333;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+/* หัวใจสำคัญ: จัดไอคอนให้อยู่กลางพอดีตอนหด */
+.nav-item i {
+    min-width: var(--sidebar-collapsed-width); /* 70px */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+}
+
+.nav-item span {
+    opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+}
+
+.sidebar:hover .nav-item span {
+    opacity: 1;
+}
+
+.nav-item:hover {
+    background: #e9e9e9;
+}
+
+.nav-item.active {
+    background: #e3e3ff;
+    color: var(--primary-color);
+    font-weight: bold;
+}
+
+.nav-label {
+    opacity: 0;
+    padding: 15px 0 5px;
+    text-align: center; /* จัดกลางตอนหด */
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    transition: opacity 0.2s;
+}
+
+.sidebar:hover .nav-label {
+    opacity: 1;
+    padding-left: 20px;
+    text-align: left;
+}
+
+.main-container {
+    /* ถ้า Sidebar หดอยู่ (70px) ให้ใช้ 70px ถ้า Sidebar กางอยู่ (250px) ให้ใช้ 250px */
+    /* ในรูปของคุณดูเหมือน Sidebar จะหดอยู่ */
+    margin-left: 70px; 
+    
+    padding-top: 80px; /* เว้นที่ให้ Topbar */
+    width: calc(100% - 70px); /* บังคับความกว้างที่เหลือให้เต็มจอพอดี */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+
+
+/* จัด Grid Layout ให้อยู่กึ่งกลางหน้า */
+.content {
+    width: 100%;
+    display: flex;
+    justify-content: center; /* จัดลูก (Grid) ให้อยู่กลาง */
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+
+/* --- 4. Toolbar (Topbar) --- */
+/* 1. ปรับตัวพ่อ (Topbar) ให้เป็นตำแหน่งอ้างอิง */
+.top-bar {
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-collapsed-width); /* หรือ 70px */
+    right: 0;
+    height: 60px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid #eee;
+    z-index: 900;
+}
+
+
+
+/* 2. ปรับตัว Search Box ให้ลอยอยู่ตรงกลางจอเป๊ะๆ */
+.search-box {
+    display: flex;
+    align-items: center;
+    background: #f3f3f3;
+    padding: 8px 15px;
+    border-radius: 8px;
+    width: 400px; /* ปรับความกว้างตามต้องการ */
+    
+    /* ใช้เทคนิค Absolute เพื่อให้อยู่กลางหน้าจอโดยไม่สน Element อื่น */
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.search-box input {
+    border: none;
+    background: transparent;
+    margin-left: 10px;
+    outline: none;
+    width: 100%;
+    font-size: 14px;
+}
+
+/* 3. ดันกลุ่มไอคอนฝั่งขวาให้ชิดขวาสุดเสมอ */
+.top-bar-right {
+    margin-left: auto; 
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    z-index: 901; /* ให้อยู่เหนือ search-box เผื่อกรณีจอแคบแล้วมาทับกัน */
+}
+
+/* ทำให้พื้นที่ไอคอนทุกตัวมีขนาดเท่ากัน ช่องไฟจะดูตรงกันพอดี */
+.icon-btn {
+    position: relative;
+    width: 40px;         /* กำหนดพื้นที่คลิกให้เท่ากัน */
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;     /* ขนาดไอคอน Inbox และ Bell */
+    color: #555;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.icon-btn:hover {
+    background-color: #f0f0f0; /* เพิ่ม Effect ตอนเอาเมาส์ชี้ */
+}
+
+/* ปรับตำแหน่งตัวเลขแจ้งเตือน (Badge) ให้ไม่บังไอคอนเกินไป */
+.badge {
+    position: absolute;
+    top: 4px;            /* ปรับตำแหน่งให้พอดีกับพื้นที่ 40px */
+    right: 4px;
+    background: #d93025;
+    color: white;
+    font-size: 10px;
+    min-width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 2px solid white; /* เพิ่มขอบสีขาวให้ดูคมชัด */
+}
+
+/* ปรับ Avatar ให้มีขนาดและตำแหน่งสอดคล้องกับไอคอนอื่น */
+.avatar {
+    width: 38px;         /* ขนาดใกล้เคียงกับพื้นที่ icon-btn */
+    height: 38px;
+    background-color: #ff8a80; 
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-left: 5px;    /* เพิ่มระยะห่างแยกจากกลุ่มไอคอนเล็กน้อย */
+}
+
+/* --- 5. ปรับแต่ง Profile Dropdown ให้สวยงามและกึ่งกลาง --- */
+.profile-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 50px; /* ระยะห่างจาก Toolbar */
+    width: 280px;
+    background: var(--white);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    border-radius: 12px;
+    border: 1px solid #eee;
+    z-index: 1000;
+    padding: 20px 0; /* เว้นระยะบน-ล่างให้ดูสบายตา */
+}
+
+.avatar {
+    width: 35px;         /* ขนาดวงกลม */
+    height: 35px;
+    background-color: #ffffff; /* สีพื้นหลัง (สีชมพู/ส้ม ตามรูปที่เคยส่งมา) */
+    color: white;        /* สีตัวอักษร ท */
+    border-radius: 50%;  /* ทำเป็นวงกลม */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border: 2px solid transparent; /* เผื่อไว้ทำเส้นขอบตอน Hover */
+}
+
+.avatar:hover {
+    background-color: #ff5252; /* สีเข้มขึ้นเมื่อเอาเมาส์ชี้ */
+}
+
+/* จัดระยะห่างใน top-bar-right ให้สมดุล */
+.top-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* ระยะห่างระหว่างไอคอนแจ้งเตือนกับ Avatar */
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.user-profile.active .profile-dropdown {
+    display: block;
+}
+
+/* จัดส่วน Avatar และชื่อให้อยู่ตรงกลาง */
+.dropdown-user-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* จัดกึ่งกลางแนวนอน */
+    padding: 10px 20px 20px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 10px;
+}
+
+/* ปรับไอคอน Avatar ให้ใหญ่ขึ้น */
+.large-avatar i {
+    font-size: 60px; /* ขยายขนาดไอคอน */
+    color: #888;
+    margin-bottom: 15px; /* เว้นระยะห่างจากชื่อ */
+}
+
+/* จัดชื่อให้อยู่ตรงกลางและดูเด่นขึ้น */
+.user-details {
+    text-align: center;
+}
+
+.user-details strong {
+    display: block;
+    font-size: 18px;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+/* รายการเมนู เว้นระยะให้สบายตา */
+.dropdown-menu-list {
+    padding: 5px 0;
+}
+
+.dropdown-menu-list a {
+    display: flex;
+    align-items: center;
+    padding: 12px 25px; /* เพิ่ม Padding ให้กดง่ายและดูไม่แน่น */
+    color: #444;
+    text-decoration: none;
+    font-size: 15px;
+    transition: background 0.2s;
+}
+
+.dropdown-menu-list a:hover {
+    background-color: #f8f9fa;
+    color: var(--primary-color);
+}
+
+.dropdown-menu-list a i:first-child {
+    width: 25px;
+    margin-right: 15px;
+    font-size: 18px;
+    text-align: center;
+}
+
+/* ลูกศรด้านขวา */
+.arrow-right {
+    margin-left: auto;
+    font-size: 12px;
+    color: #ccc;
+}
+
+/* ส่วนท้าย (Sign Out) */
+.dropdown-footer {
+    padding: 15px 20px 5px 20px;
+}
+
+.sign-out-btn {
+    display: block;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 25px; /* ทำปุ่มให้มนสวยงาม */
+    color: #333;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.sign-out-btn:hover {
+    background-color: #fdf2f2;
+    border-color: #facaca;
+    color: var(--logout-red);
+}
+
+/* --- 6. พื้นที่แสดงผลโครงการ --- หน้า Home จัดตรงกลาง */  
+.content {
+    width: 100%;
+    display: flex;
+    justify-content: center; /* จัดลูก (Grid) ให้อยู่กลาง */
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.project-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.p-card {
+    background: var(--white);
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 8px;
+    transition: 0.2s;
+}
+
+.p-card:hover {
+    border-color: var(--primary-color);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+.status-badge {
+    background: #2ecc71;
+    color: white;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+}
+
+/* --- การจัดเลย์เอาต์ 2 คอลัมน์ (แบบแบ่งครึ่ง 50/50) --- */
+.profile-grid-layout {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 30px;
+    
+    /* ปรับความกว้างสูงสุดให้พอดี */
+    width: 100%;
+    max-width: 1100px; 
+    
+    /* margin: 0 auto; จะทำงานได้สมบูรณ์เมื่อ Parent มีความกว้างที่ชัดเจน */
+    margin: 0 auto; 
+    align-items: start;
+}
+
+/* ปรับแต่งเผื่อหน้าจอเล็กลง (Responsive) */
+@media (max-width: 992px) {
+    .profile-grid-layout {
+        /* ถ้าจอแคบกว่า 992px ให้เหลือคอลัมน์เดียว */
+        grid-template-columns: 1fr; 
+        max-width: 600px; /* บีบให้การ์ดไม่กว้างเกินไปตอนอยู่ใบเดียว */
+    }
+}
+
+/* ปรับแต่งให้รองรับหน้าจอมือถือ (Responsive) */
+@media (max-width: 768px) {
+    .profile-grid-layout {
+        grid-template-columns: 1fr; /* บนหน้าจอมือถือให้เรียงต่อกันเป็นแนวตั้ง */
+    }
+}
+
+.profile-card {
+    background: var(--white);
+    padding: 40px;                 /* เพิ่ม Padding ข้างในให้ดูหรูและ Pro ขึ้น */
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    height: 100%;                  /* บังคับให้การ์ดสูงเท่ากันทั้งสองข้าง */
+    box-sizing: border-box;
+}
+
+/* ปรับแต่งส่วนหัวและรายละเอียดให้เข้ากับการ์ดที่กว้างขึ้น */
+.info-card .profile-header-section {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+/* style.css */
+
+.avatar-l {
+    width: 120px !important; /* ใหญ่ขึ้นเล็กน้อยให้ดู Pro */
+    height: 120px !important;
+    border-radius: 50%;
+    object-fit: cover;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto 20px;
+    border: 5px solid #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    background-color: #6366f1;
+    color: white;
+    font-size: 50px;
+    font-weight: bold;
+}
+
+.user-role-text { color: #888; font-size: 15px; margin-top: 5px; }
+
+.info-details-section {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;              /* เพิ่มระยะห่างระหว่างแถวข้อมูล */
+}
+.info-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: #555;
+}
+.info-row i { width: 20px; color: #888; }
+.skills-card { min-height: 300px; }
+
+.skills-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+}
+
+.edit-link { color: #007bff; text-decoration: none; font-size: 14px; font-weight: bold; }
+.edit-link:hover { text-decoration: underline; }
+
+.skills-display { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.skill-badge {
+    background: #f0f0ff;
+    color: #6161ff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid #e0e0ff;
+}
+/* --- 7. Modern Skills Modal (ปรับปรุงให้ Pro ขึ้น) --- */
+
+/* ฉากหลัง Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.4); /* มืดลงเล็กน้อยให้ดูเนียน */
+    backdrop-filter: blur(3px);     /* เพิ่มเอฟเฟกต์เบลอหลัง */
+    z-index: 9999;
+    display: none; /* เปิดด้วย flex ผ่าน JS */
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+@keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ส่วนหัว Modal */
+.modal-header {
+    padding: 20px 25px;
+    background: #fff;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h4 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--text-main);
+}
+
+.close-btn {
+    font-size: 24px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.close-btn:hover { color: var(--logout-red); }
+
+/* --- 7. Modern Skills Modal (ปรับปรุงระยะห่างและสัดส่วน) --- */
+
+/* --- 7. Modern Skills Modal (ฉบับสมบูรณ์แก้ปัญหา Layout และสี) --- */
+
+/* ส่วน Body ของ Modal */
+.modal-body.no-padding {
+    padding-top: 5px; /* เพิ่มพื้นที่ด้านบนสุดกันขอบโดนตัด */
+}
+
+
+
+.placeholder-text { color: #9ca3af; font-size: 14px; align-self: center; width: 100%; text-align: center; }
+
+/* Tag ที่เลือกแล้ว */
+.selected-tag {
+    background: var(--white);
+    border: 1px solid #dce1e5;
+    padding: 6px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text-main);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.selected-tag .remove-tag {
+    cursor: pointer;
+    color: #bbb;
+    font-size: 12px;
+    transition: 0.2s;
+}
+.selected-tag .remove-tag:hover { color: var(--logout-red); }
+
+/* --- ส่วน Search และ Header จัดให้ตรงแนวกล่องด้านบนเป๊ะๆ --- */
+.modal-search-wrapper {
+    padding: 0 25px;      /* ขยับออกมา 25px ให้ตรงกับกล่องด้านบน */
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;           /* เว้นระยะระหว่างช่อง Search กับหัวข้อ Suggested Skills */
+}
+
+/* ปรับช่อง Search ให้ Pro เหมือนทั้งระบบ */
+.search-input-group {
+    display: flex;
+    align-items: center;
+    background: #f3f4f6;
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+}
+
+.search-input-group i {
+    color: #9ca3af;
+    margin-right: 12px;
+}
+
+.search-input-group input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    outline: none;
+    font-size: 14px;
+}
+
+.suggested-header {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* รายการ Suggested Skills ด้านล่าง (ปรับให้ขอบปุ่มไม่โดนตัด) */
+.skills-suggested-list {
+    margin: 0 25px 25px 25px; /* จัด Margin ให้เท่ากับส่วนอื่นๆ */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); /* จัดตารางให้เท่ากัน */
+    gap: 12px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 5px; /* *** เพิ่ม Padding ตรงนี้ เพื่อไม่ให้ขอบปุ่มแถวบนสุดโดนตัด *** */
+}
+
+/* ปุ่มกดเลือก Skill แบบ Pro (แก้ไขปัญหาเรื่องสี) */
+.suggest-item {
+    background: var(--white); /* สีพื้นหลังขาว */
+    border: 1px solid var(--border-color);
+    padding: 12px 15px;
+    border-radius: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.suggest-item:hover {
+    border-color: var(--primary-color);
+    background: #f8f8ff; /* สีฟ้าอ่อนตอน Hover */
+    color: var(--primary-color);
+    transform: translateY(-1px); /* ยกตัวขึ้นเล็กน้อยให้ดู Pro */
+    box-shadow: 0 4px 12px rgba(97, 97, 255, 0.1);
+}
+
+.suggest-item i {
+    font-size: 12px;
+    color: var(--primary-color);
+    opacity: 0.6;
+}
+
+/* Scrollbar สะอาดตา */
+.skills-suggested-list::-webkit-scrollbar { width: 5px; }
+.skills-suggested-list::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 10px; }
+
+/* ส่วนล่าง (ปุ่มกด) */
+.modal-footer {
+    padding: 15px 25px;
+    background: #fcfcfd;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-cancel, .btn-save {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    border: none;
+}
+
+.btn-cancel {
+    background: #eee;
+    color: #666;
+}
+
+.btn-cancel:hover { background: #e0e0e0; }
+
+.btn-save {
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.btn-save:hover {
+    background: #4d4dff;
+    box-shadow: 0 4px 12px rgba(97, 97, 255, 0.3);
+}
+
+/* Custom Scrollbar สำหรับรายการ Skill */
+.skills-suggested-list::-webkit-scrollbar { width: 5px; }
+.skills-suggested-list::-webkit-scrollbar-track { background: transparent; }
+.skills-suggested-list::-webkit-scrollbar-thumb { background: #ddd; border-radius: 10px; }
+
+/* ปรับแต่งตัว Slider พื้นฐาน */
+.skill-level-slider {
+    -webkit-appearance: none; /* สำหรับ Chrome/Safari */
+    appearance: none;         /* มาตรฐานกลาง (ช่วยให้เส้นหยักหายไป) */
+    width: 100%;
+    height: 8px; /* ปรับให้หนาขึ้นนิดหน่อยเพื่อให้เห็นสีชัด */
+    background: #e0e7ff; /* สีพื้นหลังส่วนที่ยังไม่ได้รูด */
+    border-radius: 10px;
+    outline: none;
+    margin: 15px 0;
+    cursor: pointer;
+}
+
+/* ส่วนหัวเลื่อน (Thumb) */
+.skill-level-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #FFD700; /* สีเหลืองทอง */
+    border: 3px solid #fff; /* ขอบขาวให้ดูเด่น */
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: 0.2s;
+}
+
+.skill-level-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #FFC107; /* เหลืองเข้มขึ้นเมื่อชี้ */
+}
+
+/* สำหรับ Firefox */
+.skill-level-slider::-moz-range-progress {
+    background-color: #FFD700; /* สีเหลืองในส่วนที่รูดแล้ว */
+    border-radius: 10px;
+    height: 8px;
+}
+
+/* --- ส่วนที่ 1: จัดการ Scrollbar ใน Modal --- */
+
+/* ทำให้พื้นที่แสดง Tags ที่เลือกแล้ว มี Scrollbar เมื่อล้น */
+#selectedTagsContainer {
+    max-height: 150px; /* ตั้งความสูงสูงสุด */
+    overflow-y: auto;  /* เปิด Scrollbar แนวตั้ง */
+    padding: 10px;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background-color: #fafafa;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+/* ตกแต่ง Scrollbar ให้ดูสวยงาม (สำหรับ Chrome/Safari) */
+#selectedTagsContainer::-webkit-scrollbar {
+    width: 6px;
+}
+#selectedTagsContainer::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+#selectedTagsContainer::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+#selectedTagsContainer::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}
+
+/* --- ส่วนที่ 2: แต่ง Slider ให้มีขีดบอกระดับ (TICK MARKS) --- */
+
+/* คอนเทนเนอร์หลักของ Slider */
+.slider-wrapper {
+    position: relative;
+    width: 100%;
+    margin: 25px 0 10px 0; /* เพิ่ม Margin บนล่าง */
+}
+
+/* ขีดบอกระดับ (Ticks) ที่อยู่เบื้องหลัง */
+.slider-ticks {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px; /* ให้ตรงกับหัวเลื่อน */
+    pointer-events: none; /* คลิกทะลุได้ */
+    z-index: 1;
+}
+
+/* จุด ticks แต่ละจุด */
+.slider-ticks span {
+    width: 4px;
+    height: 4px;
+    background: #a5b4fc; /* สีฟ้าอ่อน */
+    border-radius: 50%;
+}
+
+/* ตัว Slider หลัก (ต้องอยู่เหนือ Ticks) */
+.skill-level-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    background: #e0e7ff;
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 2; /* อยู่เหนือ Ticks */
+}
+
+/* แต่งหัวเลื่อน (Thumb) สีเหลือง */
+.skill-level-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #FFD700; /* สีเหลืองทอง */
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: 0.2s;
+}
+
+.skill-level-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #FFC107;
+}
+
+/* --- ส่วนที่ 1: ตกแต่งคอนเทนเนอร์และขีดบอกระดับเบื้องหลัง --- */
+
+/* คอนเทนเนอร์หลักที่ครอบ Slider และ Ticks */
+.slider-wrapper {
+    position: relative;
+    width: 100%;
+    margin: 25px 0 10px 0; /* เพิ่ม Margin บนล่างเพื่อให้ดูมีพื้นที่ */
+}
+
+/* แผงขีดบอกระดับ (Ticks) จะถูกจัดวางแบบ absolute ซ้อนอยู่ด้านหลัง */
+.slider-ticks {
+    position: absolute;
+    top: 50%; /* จัดให้อยู่ตรงกลางแนวตั้ง */
+    left: 0;
+    width: 100%;
+    transform: translateY(-50%);
+    display: flex;
+    justify-content: space-between; /* จัดให้จุดกระจายตัวเท่าๆ กัน */
+    padding: 0 10px; /* เพิ่ม Padding ซ้ายขวาให้ตรงกับหัวเลื่อนตอนสุดสาย */
+    pointer-events: none; /* เพื่อให้เมาส์คลิกทะลุไปยัง Slider ด้านล่างได้ */
+    z-index: 1; /* อยู่ชั้นล่างสุด */
+}
+
+/* สไตล์ของจุดแต่ละจุด */
+.slider-ticks span {
+    width: 4px;
+    height: 4px;
+    background: #a5b4fc; /* สีฟ้าอ่อนสำหรับจุดบอกระดับ */
+    border-radius: 50%; /* ทำเป็นวงกลม */
+}
+
+/* --- ส่วนที่ 2: ปรับปรุง Style ของ Slider เดิม --- */
+
+.skill-level-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px; /* ปรับความหนาเล็กน้อย */
+    background: #e0e7ff;
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+    margin: 0; /* ล้าง margin เดิม */
+    position: relative;
+    z-index: 2; /* ต้องอยู่ชั้นบนเหนือ Ticks เพื่อให้เลื่อนได้ */
+}
+
+/* สไตล์ของหัวเลื่อน (Thumb) สีเหลืองเหมือนเดิม */
+.skill-level-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #FFD700; /* สีเหลืองทอง */
+    border: 3px solid #fff; /* ขอบขาวเพื่อให้ดูเด่น */
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: 0.2s;
+}
+
+.skill-level-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    background: #FFC107; /* เหลืองเข้มขึ้นเมื่อ Hover */
+}
+
+.modal-body {
+    /* แนะนำให้ใส่ overflow-hidden ที่ body หลักของ modal 
+       เพื่อบังคับให้ scrollbar เกิดขึ้นแค่ข้างในเนื้อหา */
+    overflow: hidden; 
+}
+
+/* --- ส่วนที่ต้องเพิ่ม/แก้ไข --- */
+#levelSettingContainer {
+    /* กำหนดความสูงสูงสุดตามความเหมาะสมของหน้าจอ 
+       เช่น 300px ถึง 400px หรือใช้ vh (Vertical Height) */
+    max-height: 410px; 
+    
+    /* เปิด Scrollbar แนวตั้งอัตโนมัติเมื่อเนื้อหาล้น */
+    overflow-y: auto; 
+    
+    /* เพิ่ม Padding ด้านขวานิดหน่อยเพื่อให้เนื้อหาไม่ติด Scrollbar */
+    padding-right: 10px; 
+    
+    /* เพื่อความสวยงามเมื่อมีการ Scroll */
+    scroll-behavior: smooth; 
+}
+
+/* ตกแต่ง Scrollbar ให้ดูสวยงาม (ตัวเลือกเสริมสำหรับ Chrome/Safari/Edge) */
+#levelSettingContainer::-webkit-scrollbar {
+    width: 6px; /* ความกว้างของแถบ */
+}
+
+#levelSettingContainer::-webkit-scrollbar-track {
+    background: #f1f1f1; /* สีพื้นหลังแถบ */
+    border-radius: 10px;
+}
+
+#levelSettingContainer::-webkit-scrollbar-thumb {
+    background: #c1c1c1; /* สีตัวเลื่อน */
+    border-radius: 10px;
+}
+
+#levelSettingContainer::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8; /* สีตัวเลื่อนเมื่อ Hover */
+}
+
+
+/* CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ */
+/* --- 1. สไตล์ปุ่มแก้ไข (Edit Button) - เหมือนเดิม --- */
+.info-card {
+    /* --- จุดที่ต้องแก้ไข --- */
+    /* วิธีที่ 1: กำหนดความกว้างคงที่ (เช่น 400px, 500px) */
+    /* width: 450px; */
+
+    /* วิธีที่ 2 (แนะนำ): กำหนดความกว้างสูงสุด เพื่อให้ยืดหยุ่นบนหน้าจอเล็ก */
+    max-width: 500px;       /* ปรับเพิ่มจากค่าเดิม (เช่น จาก 350px เป็น 500px) */
+    width: 100%;            /* ให้ยืดเต็มที่แต่ไม่เกิน max-width */
+    
+    /* --- ส่วนอื่นๆ เหมือนเดิมหรือปรับแต่งเพิ่ม --- */
+    background: #fff;
+    border-radius: 16px;
+    padding: 30px;          /* เพิ่ม padding ด้านในให้ดูโปร่งขึ้น */
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05); /* เงาเนียนๆ */
+    position: relative;     /* สำหรับจัดตำแหน่งปุ่มแก้ไขมุมขวาบน */
+    
+    /* หากต้องการจัดกึ่งกลางหน้าจอ */
+    /* margin: 20px auto; */
+}
+
+.edit-profile-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    color: #6366f1; /* สีม่วงตามรูปปุ่มถัดไป */
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.edit-profile-btn:hover {
+    background-color: rgba(99, 102, 241, 0.05); /* สีม่วงอ่อนตอน hover */
+    text-decoration: underline;
+}
+
+/* --- 2. สไตล์ Modal แก้ไขข้อมูลแบบรวม --- */
+.combined-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* พื้นหลังดำโปร่งแสง */
+    display: none; /* ซ่อนไว้เริ่มต้น */
+    justify-content: center;
+    align-items: center;
+    z-index: 2000; /* ให้อยู่เหนือทุกอย่าง */
+}
+
+/* แสดง Modal */
+.combined-modal-overlay.active {
+    display: flex;
+}
+
+.combined-modal-content {
+    background: #fff;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    animation: combinedSlideDown 0.3s ease-out; /* แอนิเมชั่น */
+}
+
+@keyframes combinedSlideDown {
+    from { transform: translateY(-30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.combined-modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #f1f1f1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.combined-modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #333;
+}
+
+.combined-close-btn {
+    font-size: 28px;
+    color: #aaa;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.combined-close-btn:hover {
+    color: #333;
+}
+
+/* แก้ไขปัญหา Modal Body มี Scrollbar แนวนอน\ */
+.combined-modal-body {
+    padding: 24px;
+    overflow-y: auto;   /* ให้ไถขึ้นลงได้อย่างเดียว */
+    overflow-x: hidden; /* ปิด Scrollbar แนวนอน */
+    max-height: 60vh;   /* ความสูงที่เหมาะสม */
+}
+
+/* --- สไตล์ส่วนแก้ไขรูปโปรไฟล์ --- */
+.avatar-edit-section {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.avatar-edit-section > p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+
+.avatar-preview-container {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    position: relative;
+    overflow: hidden; /* สำคัญ: เพื่อให้รูปที่อัปโหลดไม่ล้นขอบวงกลม */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.avatar-preview {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Overlay แสดงไอคอนกล้อง */
+.avatar-upload-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* พื้นหลังดำโปร่งแสง */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-size: 24px;
+    opacity: 0; /* ซ่อนไว้เริ่มต้น */
+    transition: opacity 0.3s;
+}
+
+.avatar-preview-container:hover .avatar-upload-overlay {
+    opacity: 1; /* แสดงผลเมื่อ hover */
+}
+
+/* ส่วนตัวเลือกสีพื้นหลัง */
+.avatar-color-options-container p {
+    font-size: 13px;
+    color: #999;
+    margin-bottom: 10px;
+}
+
+.color-options {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.color-option {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.color-option:hover {
+    transform: scale(1.1);
+}
+
+.color-option.selected {
+    border-color: #6366f1; /* สีม่วงตามรูปปุ่มถัดไป */
+}
+
+/* ตัวเลือกสีแบบกำหนดเอง */
+.custom-color-option {
+    background-color: #f3f4f6;
+    color: #aaa;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    position: relative;
+    overflow: hidden;
+}
+
+.custom-color-option input[type="color"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* ปรับแต่งเส้นคั่นให้พอดีกับความกว้างฟอร์ม */
+.section-divider {
+    max-width: 400px;
+    margin: 20px auto;
+}
+
+/* --- สไตล์ส่วนแก้ไขข้อมูลตัวอักษร --- */
+.info-edit-section {
+    max-width: 400px; /* จำกัดความกว้างช่องกรอกข้อมูล */
+    margin: 0 auto;   /* จัดกึ่งกลาง */
+    padding-top: 10px;
+}
+
+.form-group-info {
+    margin-bottom: 20px;
+}
+
+.form-group-info label {
+    display: block;
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.input-with-icon {
+    position: relative;
+    width: 100%;
+}
+
+.input-with-icon i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #aaa;
+    font-size: 16px;
+}
+
+.input-with-icon input {
+    width: 100%;
+    padding: 10px 15px 10px 40px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    box-sizing: border-box; /* ป้องกัน Input ล้นขอบ */
+}
+
+.input-with-icon input:focus {
+    border-color: #6366f1;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    outline: none;
+}
+
+.combined-modal-footer {
+    padding: 15px 24px;
+    background-color: #fafafa;
+    border-top: 1px solid #f1f1f1;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.btn-primary-info, .btn-secondary-info {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+.btn-primary-info {
+    background-color: #6366f1; /* สีม่วงตามรูปปุ่มถัดไป */
+    color: #fff;
+}
+
+.btn-primary-info:hover {
+    background-color: #4f46e5;
+}
+
+.btn-secondary-info {
+    background-color: #f3f4f6; /* สีเทาอ่อน */
+    color: #666;
+}
+
+.btn-secondary-info:hover {
+    background-color: #e5e7eb;
+}
+/* CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ CSS ส่วนแก้ไขรูปโปรไฟล์ */
+
+/* สไตล์สำหรับช่องที่แก้ไขไม่ได้ */
+.input-readonly {
+    background-color: #f8fafc !important; /* สีเทาอ่อน */
+    color: #64748b !important;           /* สีตัวอักษรจางลง */
+    cursor: not-allowed;                  /* เปลี่ยน Cursor เป็นรูปห้าม */
+    border: 1px solid #e2e8f0 !important;
+}
+
+/* ป้องกันเส้นขอบเปลี่ยนสีเวลาเผลอกดคลิก */
+.input-readonly:focus {
+    outline: none;
+    border-color: #e2e8f0 !important;
+    box-shadow: none !important;
+}

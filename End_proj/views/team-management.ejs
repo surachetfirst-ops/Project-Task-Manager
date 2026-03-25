@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="th">
+<%- include('partials/header') %>
+<body class="dashboard-body">
+
+    <%- include('partials/sidebar') %>
+
+    <div class="main-container">
+        <%- include('partials/topbar') %>
+    
+        <main class="content">
+            <div class="team-management-layout">
+                <aside class="team-info-aside">
+                    <div class="header-left">
+                        <h2>จัดการทีม</h2>
+                        <p>ค้นหาทีม หรือหัวหน้าทีม เพื่อจัดการสมาชิกในสังกัด</p>
+                    </div>
+                    <div class="search-action-area">
+                        <div class="search-box-team">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="teamSearchInput" placeholder="ชื่อทีม หรือหัวหน้า..." onkeyup="filterTeams()">
+                        </div>
+                        <button class="btn-save" onclick="openCreateTeamModal()">
+                            <i class="fas fa-plus"></i> สร้างทีมใหม่
+                        </button>
+                    </div>
+                </aside>
+    
+                <div class="vertical-divider"></div>
+    
+                <section class="team-list-section">
+                    <div id="myInvitationsSection" style="display: none; margin-bottom: 30px;">
+                        <h3 style="margin-bottom: 15px; color: #6366f1; font-size: 18px; font-weight: 800;">
+                            <i class="fas fa-envelope-open-text"></i> คำเชิญเข้าร่วมทีมที่ค้างอยู่
+                        </h3>
+                        <div id="myInvitationsList">
+                        </div>
+                        <hr style="border: 0; border-top: 2px dashed #e2e8f0; margin: 25px 0;">
+                    </div>
+                
+                    <div class="team-row-header">
+                        <span>ชื่อทีม</span>
+                        <span>สมาชิก</span>
+                        <span>Leader</span>
+                        <span>แก้ไขล่าสุด</span>
+                        <span></span>
+                    </div>
+                
+                    <div id="teamListContainer">
+                        <% if (teams && teams.length> 0) { %>
+                            <% teams.forEach(team=> { %>
+                                <div class="team-row-item" onclick="viewTeamDetails('<%= team.TeamID %>', '<%= team.TeamName %>')">
+                                    <div class="team-name"><strong>
+                                            <%= team.TeamName %>
+                                        </strong></div>
+                                    <div><span class="member-badge">
+                                            <%= team.TotalMembers %> คน
+                                        </span></div>
+                                    <div class="team-leader-name"><i class="far fa-user-circle"></i>
+                                        <%= team.LeaderName %>
+                                    </div>
+                                    <div class="team-date">
+                                        <%= team.UpdatedAtDisplay.split(' GMT')[0] %>
+                                    </div>
+                                    <div style="text-align: right; color: #cbd5e1;"><i class="fas fa-chevron-right"></i></div>
+                                </div>
+                                <% }) %>
+                                    <% } else { %>
+                                        <div class="empty-state" style="text-align: center; padding: 50px; color: #94a3b8;">
+                                            <i class="fas fa-users-slash" style="font-size: 40px; margin-bottom: 15px;"></i>
+                                            <p>ไม่พบข้อมูลทีมในระบบ</p>
+                                        </div>
+                                        <% } %>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="teamDetailModal" class="modal-overlay">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 id="modalTeamTitle">รายละเอียดทีม</h3>
+                <span class="close-btn" onclick="closeModal('teamDetailModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="modal-sub-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <div>
+                        <h4>รายชื่อสมาชิกในทีม</h4>
+                        <p style="font-size: 13px; color: #64748b;">สถานะ "รอการตอบรับ" คือสมาชิกที่ยังไม่ได้ยืนยันคำเชิญ</p>
+                    </div>
+                    <button class="btn-save btn-sm" onclick="showInviteInput()" style="padding: 8px 15px; width: auto;">
+                        <i class="fas fa-user-plus"></i> เชิญสมาชิกเพิ่ม
+                    </button>
+                </div>
+
+                <div id="inviteSection"
+                    style="display: none; background: #f8fafc; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #e2e8f0;">
+                    <label style="font-size: 13px; font-weight: bold; color: #475569; display: block; margin-bottom: 8px;">
+                        ระบุ Email พนักงานที่ต้องการเชิญ:
+                    </label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <div style="flex-grow: 1;">
+                            <select id="inviteEmail" class="form-input" multiple="multiple" style="width: 100%;"></select>
+                        </div>
+                
+                        <button class="btn-save" onclick="addMemberToTeam()"
+                            style="width: 100px; height: 40px; flex-shrink: 0; background: #6366f1; border-radius: 8px; border: none; color: white; font-weight: 600; cursor: pointer;">
+                            <i class="fas fa-paper-plane"></i> เชิญ
+                        </button>
+                    </div>
+                </div>
+
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>พนักงาน</th>
+                            <th>อีเมล</th>
+                            <th>สถานะ</th>
+                            <th style="text-align:center;">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="memberListBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: space-between;">
+                <button id="btnDissolveTeam" class="btn-cancel" onclick="dissolveTeam()"
+                    style="display: none; background-color: #ef4444; color: white; border: none;">
+                    <i class="fas fa-trash-alt"></i> ยุบทีมนี้
+                </button>
+                <button class="btn-secondary" onclick="closeModal('teamDetailModal')">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="createTeamModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-users-plus"></i> สร้างทีมใหม่</h3>
+                <span class="close-btn" onclick="closeModal('createTeamModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label>ชื่อทีม (Team Name)</label>
+                    <input type="text" id="newTeamName" class="form-input" placeholder="ระบุชื่อทีมของคุณ...">
+                </div>
+    
+                <div class="form-group">
+                    <label>เชิญสมาชิกเข้าทีม (Team Members)</label>
+                    <select id="newTeamMembers" class="form-input select2-members" multiple="multiple" style="width: 100%;"></select>
+                </div>
+                <div style="background: #f1f5f9; padding: 12px; border-radius: 8px; margin-top: 15px;">
+                    <p style="font-size: 12px; color: #475569; margin: 0; line-height: 1.4;">
+                        <i class="fas fa-info-circle" style="color: #6366f1;"></i> 
+                        คุณจะเป็น <strong>Leader</strong> โดยอัตโนมัติ และสมาชิกที่เลือกจะติดสถานะ <strong>Pending</strong>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('createTeamModal')">ยกเลิก</button>
+                <button class="btn-save" onclick="submitCreateTeam()">สร้างทีมและส่งคำเชิญ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentEditingTeamId = null;
+
+        $(document).ready(function() {
+            // ✅ ส่วนที่เพิ่ม: คลิกพื้นที่ว่างรอบ Modal แล้วให้สั่งปิด (เรียกใช้ closeModal เพื่อล้างค่าด้วย)
+            $('.modal-overlay').on('click', function(e) {
+                if (e.target === this) {
+                    closeModal(this.id);
+                }
+            });
+
+            $('.select2-members').select2({
+                placeholder: "พิมพ์ค้นหาด้วย Email พนักงาน...",
+                allowClear: true,
+                closeOnSelect: true, 
+                dropdownParent: $('#createTeamModal'),
+                ajax: {
+                    url: '/api/users/search',
+                    dataType: 'json',
+                    delay: 150,
+                    cache: false,
+                    data: function (params) {
+                        const selected = $('#newTeamMembers').val() || [];
+                        return { 
+                            q: params.term, 
+                            teamId: 0, 
+                            excludeEmails: selected 
+                        };
+                    },
+                    processResults: function (data) {
+                        const selected = $('#newTeamMembers').val() || [];
+                        const filtered = data.filter(item => !selected.includes(item.id));
+                        return { results: filtered };
+                    }
+                }
+            });
+
+            $('#newTeamMembers').on('select2:open', function() {
+                $(this).data('select2').results.clear();
+            });
+
+            $('#inviteEmail').select2({
+                placeholder: " member@email.com",
+                allowClear: false,
+                width: '100%',
+                dropdownParent: $('#teamDetailModal'),
+                closeOnSelect: true, 
+                ajax: {
+                    url: '/api/users/search',
+                    dataType: 'json',
+                    delay: 150, 
+                    cache: false, 
+                    data: function (params) {
+                        const selectedEmails = $('#inviteEmail').val() || [];
+                        return { 
+                            q: params.term, 
+                            teamId: currentEditingTeamId,
+                            excludeEmails: selectedEmails 
+                        };
+                    },
+                    processResults: function (data) {
+                        const selectedEmails = $('#inviteEmail').val() || [];
+                        const filteredResults = data.filter(function(item) {
+                            return !selectedEmails.includes(item.id);
+                        });
+                        return { results: filteredResults };
+                    }
+                }
+            });
+
+            $('#inviteEmail').on('select2:open', function() {
+                $(this).data('select2').results.clear();
+            });
+
+            $('#inviteEmail').on('select2:select', function (e) {
+                $(this).parent().find('.select2-search__field').val('').trigger('change');
+            });
+
+            loadMyInvitations(); 
+        });
+
+        function openCreateTeamModal() {
+            document.getElementById('createTeamModal').classList.add('active');
+        }
+
+        function closeModal(id) {
+            // 1. ปิด Modal ตามปกติ
+            document.getElementById(id).classList.remove('active');
+
+            // 2. ถ้าเป็น Modal สร้างทีมใหม่ ให้ล้างค่าช่องชื่อทีมและรายชื่อสมาชิก
+            if (id === 'createTeamModal') {
+                document.getElementById('newTeamName').value = ''; // ล้างชื่อทีม
+                $('#newTeamMembers').val(null).trigger('change'); // ล้าง Select2
+            }
+
+            // 3. ถ้าเป็น Modal รายละเอียดทีม ให้ล้างช่องเชิญสมาชิกเพิ่ม
+            if (id === 'teamDetailModal') {
+                $('#inviteEmail').val(null).trigger('change'); // ล้าง Select2
+                document.getElementById('inviteSection').style.display = 'none'; // ซ่อนช่องเชิญ
+            }
+        }
+
+        function showInviteInput() {
+            const s = document.getElementById('inviteSection');
+            s.style.display = s.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function viewTeamDetails(teamId, teamName) {
+            currentEditingTeamId = teamId;
+            document.getElementById('modalTeamTitle').innerText = 'จัดการทีม: ' + teamName;
+            document.getElementById('inviteSection').style.display = 'none';
+            document.getElementById('teamDetailModal').classList.add('active');
+
+            fetch(`/api/team-members/${teamId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.getElementById('memberListBody');
+                    const btnDissolve = document.getElementById('btnDissolveTeam');
+                    tbody.innerHTML = '';
+
+                    const isImLeader = (data.leaderId == '<%= userId %>');
+
+                    if (btnDissolve) {
+                        btnDissolve.style.display = isImLeader ? 'block' : 'none';
+                    }
+
+                    if (!data.members || data.members.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">ไม่มีข้อมูลสมาชิก</td></tr>';
+                        return;
+                    }
+
+                    data.members.forEach(m => {
+                        const isPending = m.Status === 'Pending';
+                        const statusClass = isPending ? 'pending' : 'active';
+                        const statusLabel = isPending ? 'รอการตอบรับ' : 'เข้าร่วมแล้ว';
+                        const icon = isPending ? 'fa-user-times' : 'fa-user-minus';
+                        
+                        let actionButtons = '';
+                        
+                        if (isImLeader) {
+                            if (!isPending && m.UserID != '<%= userId %>') {
+                                actionButtons += `
+                                    <button onclick="changeLeader('${m.UserID}', '${m.Name}')" 
+                                            style="color:#6366f1; border:none; background:none; cursor:pointer; margin-right: 10px;" 
+                                            title="แต่งตั้งเป็น Leader">
+                                        <i class="fas fa-user-shield"></i>
+                                    </button>`;
+                            }
+
+                            if (m.UserID != '<%= userId %>') {
+                                actionButtons += `
+                                    <button onclick="removeMember('${m.UserID}', '${m.Status}')" 
+                                            style="color:#ef4444; border:none; background:none; cursor:pointer;" 
+                                            title="${isPending ? 'ยกเลิกคำเชิญ' : 'ลบออกจากทีม'}">
+                                        <i class="fas ${icon}"></i>
+                                    </button>`;
+                            }
+                        }
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td><strong>${m.Name}</strong></td>
+                                <td>${m.Email}</td>
+                                <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+                                <td style="text-align:center;">
+                                    ${actionButtons}
+                                </td>
+                            </tr>`;
+                    });
+                });
+        }
+
+        function changeLeader(newLeaderId, name) {
+            if (!confirm(`คุณต้องการแต่งตั้งคุณ ${name} เป็น Leader แทนคุณใช่หรือไม่?\n(คุณจะเปลี่ยนสถานะเป็นสมาชิกธรรมดาและไม่สามารถจัดการทีมนี้ได้อีก)`)) return;
+
+            fetch('/api/team/change-leader', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    teamId: currentEditingTeamId, 
+                    newLeaderId: newLeaderId 
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('เปลี่ยนหัวหน้าทีมเรียบร้อยแล้ว');
+                    location.reload(); 
+                } else {
+                    alert(data.message || 'เกิดข้อผิดพลาด');
+                }
+            });
+        }
+
+        function submitCreateTeam() {
+            const teamName = document.getElementById('newTeamName').value.trim();
+            const emails = $('#newTeamMembers').val(); 
+
+            if (!teamName) return alert('กรุณาระบุชื่อทีม');
+            if (!emails || emails.length === 0) return alert('กรุณาเลือกสมาชิกอย่างน้อย 1 ท่าน');
+
+            fetch('/api/team/create-v2', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ teamName, emails }) 
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('สร้างทีมและส่งคำเชิญเรียบร้อยแล้ว!');
+                    location.reload();
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + (data.message || 'ไม่สามารถสร้างทีมได้'));
+                }
+            });
+        }
+
+        function addMemberToTeam() {
+            const emails = $('#inviteEmail').val(); 
+            
+            if (!emails || emails.length === 0) return alert('กรุณาเลือก Email');
+
+            fetch('/api/team/invite', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ emails, teamId: currentEditingTeamId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('ส่งคำเชิญสำเร็จ!');
+                    $('#inviteEmail').val(null).trigger('change'); 
+                    location.reload(); 
+                } else {
+                    alert(data.message || 'เกิดข้อผิดพลาด');
+                }
+            });
+        }
+
+        function removeMember(userId, status) {
+            const msg = status === 'Pending' ? 'ยกเลิกคำเชิญใช่หรือไม่?' : 'ลบสมาชิกออกจากทีมใช่หรือไม่?';
+            if (!confirm(msg)) return;
+
+            fetch('/api/team/remove-member', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId, teamId: currentEditingTeamId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload(); 
+                } else {
+                    alert(data.message || 'เกิดข้อผิดพลาด');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('ระบบขัดข้อง');
+            });
+        }
+
+        function dissolveTeam() {
+            if(!confirm('คำเตือน: ยุบทีมจะลบสมาชิกทั้งหมด ยืนยันหรือไม่?')) return;
+            fetch(`/api/team/dissolve/${currentEditingTeamId}`, { method: 'DELETE' })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    alert('ยุบทีมเรียบร้อยแล้ว');
+                    location.reload();
+                }
+            });
+        }
+
+        function filterTeams() {
+            const input = document.getElementById('teamSearchInput').value.toLowerCase();
+            document.querySelectorAll('.team-row-item').forEach(row => {
+                const name = row.querySelector('.team-name').innerText.toLowerCase();
+                const leader = row.querySelector('.team-leader-name').innerText.toLowerCase();
+                row.style.display = (name.includes(input) || leader.includes(input)) ? 'grid' : 'none';
+            });
+        }
+
+        function loadMyInvitations() {
+            fetch('/api/my-invitations')
+                .then(res => res.json())
+                .then(data => {
+                    const section = document.getElementById('myInvitationsSection');
+                    const list = document.getElementById('myInvitationsList');
+                    
+                    if (data.success && data.invitations.length > 0) {
+                        section.style.display = 'block';
+                        list.innerHTML = '';
+                        data.invitations.forEach(inv => {
+                            list.innerHTML += `
+                                <div class="team-row-item" style="border-left: 4px solid #6366f1; cursor: default;">
+                                    <div class="team-name"><strong>${inv.TeamName}</strong></div>
+                                    <div style="color: #64748b;">จาก: ${inv.LeaderName}</div>
+                                    <div colspan="2" style="display: flex; gap: 10px; justify-content: flex-end; grid-column: span 3;">
+                                        <button onclick="respondInvite(${inv.TeamID}, 'Active')" class="btn-save" style="width: auto; padding: 8px 20px; background: #22c55e;">
+                                            <i class="fas fa-check"></i> ตกลงเข้าร่วม
+                                        </button>
+                                        <button onclick="respondInvite(${inv.TeamID}, 'Reject')" class="btn-cancel" style="width: auto; padding: 8px 20px;">
+                                            <i class="fas fa-times"></i> ปฏิเสธ
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        section.style.display = 'none';
+                    }
+                });
+        }
+
+        function respondInvite(teamId, status) {
+            const confirmMsg = status === 'Active' ? 'คุณต้องการเข้าร่วมทีมนี้ใช่หรือไม่?' : 'คุณต้องการปฏิเสธคำเชิญนี้ใช่หรือไม่?';
+            if (!confirm(confirmMsg)) return;
+
+            fetch('/api/team/respond-invite', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ teamId, status })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(status === 'Active' ? 'ยินดีด้วย! คุณเข้าร่วมทีมเรียบร้อยแล้ว' : 'ปฏิเสธคำเชิญเรียบร้อย');
+                    location.reload(); 
+                } else {
+                    alert('เกิดข้อผิดพลาดในการส่งคำตอบ');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

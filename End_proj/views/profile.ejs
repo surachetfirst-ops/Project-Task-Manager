@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<%- include('partials/header') %>
+
+<body class="dashboard-body">
+
+    <%- include('partials/sidebar') %>
+
+    <div class="main-container">
+        <%- include('partials/topbar') %>
+
+        <main class="content">
+            <div class="profile-grid-layout">
+                
+
+                <div class="profile-card info-card">
+                    <button class="edit-profile-btn" onclick="openCombinedEditModal()">
+                        <i class="fas fa-edit"></i> แก้ไข
+                    </button>
+                
+                    <div class="profile-header-section">
+                        <% 
+                            // ประกาศตัวแปรแยกบรรทัดให้ชัดเจน
+                            const avatarValue = userData.AvatarColor || '';
+                            const isProfileImage = avatarValue.includes('avatar-') || 
+                                                avatarValue.toLowerCase().endsWith('.jpg') || 
+                                                avatarValue.toLowerCase().endsWith('.png') || 
+                                                avatarValue.toLowerCase().endsWith('.jpeg'); 
+                        %>
+
+                        <% if (isProfileImage) { %>
+                            <img src="/uploads/avatars/<%= avatarValue %>" alt="Profile" class="avatar-l">
+                        <% } else { %>
+                            <div class="avatar-l" id="profileAvatarDisplay" 
+                                style="background-color: <%= avatarValue || '#6366f1' %>;">
+                                <%= userName.charAt(0).toUpperCase() %>
+                            </div>
+                        <% } %>
+                        
+                        <h2><%= userName %></h2>
+                        <p class="user-role-text"><%= userData.Role_em || 'General User' %></p>
+                    </div>
+                
+                    <div class="info-details-section">
+                        <div class="info-row">
+                            <i class="fas fa-envelope"></i>
+                            <span id="displayEmail">
+                                <%= userData.Email || 'ยังไม่ได้ระบุอีเมล' %>
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-phone"></i>
+                            <span id="displayTel">
+                                <%= userData.Tel || 'ยังไม่ได้ระบุเบอร์โทร' %>
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <i class="fas fa-calendar-alt"></i> <span id="displayHireDate">
+                                วันที่เริ่มงาน: <%= userData.HireDateFormatted || 'ยังไม่ได้ระบุ' %>
+                            </span>
+                        </div>
+                        
+                        <div class="info-row">
+                            <i class="fas fa-clock" style="color: #6366f1;"></i>
+                            <span id="displayWorkDuration">
+                                อายุงาน:
+                                <% if (userData.HireDate) { %>
+                                    <strong>
+                                        <% if (workDuration.years> 0) { %> <%= workDuration.years %> ปี <% } %>
+                                                    <% if (workDuration.months> 0) { %> <%= workDuration.months %> เดือน <% } %>
+                                                                <%= workDuration.days %> วัน
+                                    </strong>
+                                    <% } else { %>
+                                        ยังไม่มีข้อมูลวันเริ่มงาน
+                                        <% } %>
+                            </span>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div class="profile-card skills-card">
+                    <div class="skills-header">
+                        <h3>Skills</h3>
+                        <a href="javascript:void(0)" class="edit-link" onclick="openModal()">แก้ไข</a>
+                    </div>
+                    <div class="skills-display" id="selected-skills-container" style="display: flex; flex-wrap: wrap; gap: 20px; padding: 10px;">
+                        <% if (typeof userSkillsDetailed !== 'undefined' && userSkillsDetailed.length > 0) { %>
+                            <% userSkillsDetailed.forEach(skill => { %>
+                                <div class="skill-item-group" style="display: flex; flex-direction: column; align-items: center;">
+                                    <span class="skill-badge"><%= skill.SkillName %></span>
+                                    <small style="color: #6366f1; font-size: 11px; margin-top: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">
+                                        <%= skill.LevelLabel %>
+                                    </small>
+                                </div>
+                            <% }) %>
+                        <% } else { %>
+                            <span style="color:#888;">ยังไม่ได้ระบุความสามารถ</span>
+                        <% } %>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="skillsModal" class="modal-overlay">
+        <div class="modal-content skills-modal-content">
+            <div class="modal-header">
+                <h4 id="modalTitle">ขั้นตอนที่ 1: เลือกความสามารถ</h4>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+
+            <div class="modal-body no-padding">
+                <div id="step1">
+                    <div class="skills-input-area" id="selectedTagsContainer">
+                        <div class="placeholder-text">เลือกความสามารถจากรายการด้านล่าง...</div>
+                    </div>
+                    <div class="modal-search-wrapper">
+                        <div class="search-input-group">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="skillSearch" placeholder="ค้นหาความสามารถ..." onkeyup="searchSkills()">
+                        </div>
+                    </div>
+                    <div class="skills-suggested-list" id="skillsPickList">
+                        <% if (locals.allSkillsList && allSkillsList.length > 0) { %>
+                            <% allSkillsList.forEach(skill => { %>
+                                <div class="suggest-item" onclick="addSkill('<%= skill %>')">
+                                    <i class="fas fa-plus"></i> <%= skill %>
+                                </div>
+                            <% }); %>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div id="step2" style="display: none; padding: 20px;">
+                    <p style="margin-bottom: 20px; color: #666; font-weight: 500;">ปรับระดับความเชี่ยวชาญของคุณ:</p>
+                    <div id="levelSettingContainer"></div>
+                </div>
+            </div>
+
+            <div class="modal-footer"
+                style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px;">
+                <div class="footer-left">
+                    <button id="btnCancelOnly" class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+                    <button id="btnBack" class="btn-cancel" onclick="goToStep1()" style="display:none;">
+                        <i class="fas fa-chevron-left"></i> ย้อนกลับ
+                    </button>
+                </div>
+            
+                <div class="footer-right">
+                    <button id="btnNext" class="btn-save" onclick="goToStep2()">
+                        ถัดไป <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button id="btnSave" class="btn-save" onclick="saveSkills()" style="display:none;">
+                        บันทึกข้อมูล
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="edit-profile-btn" onclick="openEditModal()">
+        <i class="fas fa-edit"></i> แก้ไข
+    </button>
+    
+
+    
+    
+    
+    <button class="edit-profile-btn" onclick="openCombinedEditModal()">
+        <i class="fas fa-edit"></i> แก้ไข
+    </button>
+    
+    <div id="combinedEditModal" class="combined-modal-overlay">
+        <div class="combined-modal-content">
+            <div class="combined-modal-header">
+                <h3>แก้ไขข้อมูลส่วนตัว</h3>
+                <span class="combined-close-btn" onclick="closeCombinedEditModal()">&times;</span>
+            </div>
+    
+            <form id="combinedEditForm" onsubmit="saveCombinedChanges(event)" enctype="multipart/form-data">
+                <input type="hidden" id="selectedColorInput" name="avatarColor" value="<%= userData.AvatarColor %>">
+            
+                <div class="combined-modal-body">
+                    <div class="avatar-edit-section">
+                        <p>รูปโปรไฟล์</p>
+                        <div class="avatar-preview-container" id="avatarPreviewBox"
+                            style="background-color: <%= userData.AvatarColor %>;">
+                            <div id="editAvatarText"
+                                style="width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; font-size: 50px; font-weight: bold; color: white; text-transform: uppercase;">
+                                <%= userName.charAt(0) %>
+                            </div>
+            
+                            <img id="editAvatarPreview" src="" alt="Preview" class="avatar-preview"
+                                style="display: none; width: 100%; height: 100%; object-fit: cover;">
+            
+                            <div class="avatar-upload-overlay" onclick="document.getElementById('editAvatarUpload').click()">
+                                <i class="fas fa-camera"></i>
+                            </div>
+                        </div>
+            
+                        <div class="avatar-color-options-container">
+                            <p>หรือเลือกสีพื้นหลัง</p>
+                            <div class="color-options">
+                                <div class="color-option" style="background-color: #f3f4f6;" onclick="setAvatarColor('#f3f4f6')">
+                                </div>
+                                <div class="color-option" style="background-color: #6366f1;" onclick="setAvatarColor('#6366f1')">
+                                </div>
+                                <div class="color-option" style="background-color: #ef4444;" onclick="setAvatarColor('#ef4444')">
+                                </div>
+                                <div class="color-option" style="background-color: #f97316;" onclick="setAvatarColor('#f97316')">
+                                </div>
+                                <div class="color-option" style="background-color: #22c55e;" onclick="setAvatarColor('#22c55e')">
+                                </div>
+                                <div class="color-option" style="background-color: #06b6d4;" onclick="setAvatarColor('#06b6d4')">
+                                </div>
+                                <div class="color-option custom-color-option">
+                                    <input type="color" id="editCustomColor" onchange="setAvatarCustomColor(this.value)">
+                                    <i class="fas fa-plus"></i>
+                                </div>
+                            </div>
+                        </div>
+            
+                        <input type="file" id="editAvatarUpload" name="avatarFile" accept="image/*" style="display: none;"
+                            onchange="previewAvatar(this)">
+                    </div>
+            
+                    <hr class="section-divider">
+            
+                    <div class="info-edit-section">
+                        <div class="form-group-info">
+                            <label for="editFullName">Full Name</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="editFullName" name="fullName" value="<%= userData.Name %>" class="input-readonly"
+                                    readonly>
+                            </div>
+                        </div>
+                    
+                        <div class="form-group-info">
+                            <label for="editEmail">Email</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="editEmail" name="email" value="<%= userData.Email %>" class="input-readonly"
+                                    readonly>
+                            </div>
+                        </div>
+                        <div class="form-group-info">
+                            <label for="editTel">Phone Number</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-phone"></i>
+                                <input type="text" id="editTel" name="tel" value="<%= userData.Tel %>" placeholder="08X-XXX-XXXX" maxlength="12"
+                                    oninput="formatPhoneNumber(this)" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                <div class="combined-modal-footer">
+                    <button type="button" class="btn-secondary-info" onclick="closeCombinedEditModal()">ยกเลิก</button>
+                    <button type="submit" class="btn-primary-info">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('skillsModal');
+        let tempSelectedSkills = [];
+
+        function openModal() {
+            modal.style.display = 'flex';
+            
+            // ดึงข้อมูล Skill พร้อม Level จากหน้าจอหลัก
+            const skillGroups = document.querySelectorAll('#selected-skills-container .skill-item-group');
+            
+            // เก็บค่าเป็น Array ของ Object: [{ name: 'Python', level: 1 }, ...]
+            tempSelectedSkills = Array.from(skillGroups).map(group => {
+                const name = group.querySelector('.skill-badge').innerText.trim();
+                const levelText = group.querySelector('small').innerText.trim().toUpperCase();
+                
+                // แปลงข้อความระดับเป็นตัวเลข 1-4
+                const levelMap = { 'BEGINNER': 1, 'INTERMEDIATE': 2, 'ADVANCED': 3, 'EXPERT': 4 };
+                return {
+                    name: name,
+                    level: levelMap[levelText] || 1
+                };
+            });
+
+            goToStep1();
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        function goToStep1() {
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('btnNext').style.display = 'inline-block';
+            document.getElementById('btnSave').style.display = 'none';
+            document.getElementById('btnBack').style.display = 'none';
+            document.getElementById('modalTitle').innerText = 'ขั้นตอนที่ 1: เลือกความสามารถ';
+            renderTags();
+        }
+
+        function goToStep2() {
+            if (tempSelectedSkills.length === 0) {
+                alert('กรุณาเลือกความสามารถก่อนไปขั้นตอนถัดไป');
+                return;
+            }
+            
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            document.getElementById('btnNext').style.display = 'none';
+            document.getElementById('btnSave').style.display = 'inline-block';
+            document.getElementById('btnBack').style.display = 'inline-block';
+            document.getElementById('modalTitle').innerText = 'ขั้นตอนที่ 2: ระบุระดับความสามารถ';
+
+            const container = document.getElementById('levelSettingContainer');
+            container.innerHTML = '';
+
+            // สร้าง Map สำหรับแปลงตัวเลขเป็นข้อความ
+            const labels = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced', 4: 'Expert' };
+
+            tempSelectedSkills.forEach(skillObj => {
+                // รองรับทั้งแบบ String (เพิ่มใหม่) และ Object (มีอยู่แล้ว)
+                const skillName = typeof skillObj === 'object' ? skillObj.name : skillObj;
+                const currentLevel = typeof skillObj === 'object' ? skillObj.level : 1;
+                
+                const skillId = skillName.replace(/\s+/g, '');
+                const div = document.createElement('div');
+                div.style = "margin-bottom: 25px; padding: 20px; background: #fff; border-radius: 12px; border: 1px solid #eee; box-shadow: 0 2px 4px rgba(0,0,0,0.02);";
+                
+                // คำนวณเปอร์เซ็นต์สีเหลืองของ Slider ตามระดับปัจจุบัน
+                const progress = ((currentLevel - 1) / (4 - 1)) * 100;
+
+                div.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                        <span style="font-weight: 700; color: #333; font-size: 15px;">${skillName}</span>
+                        <span id="label-${skillId}" style="color: #FFC107; font-weight: 800; font-size: 14px;">${labels[currentLevel]}</span>
+                    </div>
+
+                    <div class="slider-wrapper">
+                        <div class="slider-ticks">
+                            <span></span> <span></span> <span></span> <span></span> 
+                        </div>
+                        
+                        <input type="range" class="skill-level-slider" 
+                            data-skill="${skillName}" min="1" max="4" step="1" value="${currentLevel}" 
+                            style="background: linear-gradient(to right, #FFD700 ${progress}%, #e0e7ff ${progress}%);"
+                            oninput="updateSliderUI(this, '${skillId}')">
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; font-size: 11px; color: #bbb; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <span>BEGINNER</span>
+                        <span>Intermediate</span>
+                        <span>Advanced</span>
+                        <span>EXPERT</span>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+        }
+
+        
+
+        function updateSliderUI(el, skillId) {
+            const val = (el.value - el.min) / (el.max - el.min) * 100;
+            el.style.background = `linear-gradient(to right, #FFD700 ${val}%, #e0e7ff ${val}%)`;
+            const labels = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced', 4: 'Expert' };
+            document.getElementById(`label-${skillId}`).innerText = labels[el.value];
+        }
+
+        function addSkill(name) {
+            const exists = tempSelectedSkills.find(s => s.name === name);
+            if (!exists) {
+                tempSelectedSkills.push({ name: name, level: 1 }); // ถ้าเพิ่มใหม่ให้เริ่มที่ 1
+                renderTags();
+            }
+        }
+
+        function removeSkill(skillName) {
+            // กรองเอาเฉพาะอันที่ชื่อไม่ตรงกับ skillName ที่ส่งมา (ลบอันที่เลือกออก)
+            tempSelectedSkills = tempSelectedSkills.filter(s => {
+                // เช็คเผื่อกรณีเป็น Object {name: '...', level: ...} หรือ String ธรรมดา
+                const currentName = (typeof s === 'object') ? s.name : s;
+                return currentName !== skillName;
+            });
+
+            // สั่งวาด Tags ใหม่เพื่อให้ UI อัปเดตทันที
+            renderTags();
+        }
+
+        function renderTags() {
+            const container = document.getElementById('selectedTagsContainer');
+            const suggestList = document.getElementById('skillsPickList');
+            container.innerHTML = tempSelectedSkills.length === 0 ? '<div class="placeholder-text">เลือกความสามารถจากรายการด้านล่าง...</div>' : '';
+            
+            tempSelectedSkills.forEach(skillObj => {
+                const tag = document.createElement('div');
+                tag.className = 'selected-tag';
+                tag.innerHTML = `<span>${skillObj.name}</span><i class="fas fa-times remove-tag" onclick="removeSkill('${skillObj.name}')"></i>`;
+                container.appendChild(tag);
+            });
+
+            // ... ส่วนแสดงผลรายการแนะนำด้านล่าง ...
+            const items = suggestList.querySelectorAll('.suggest-item');
+            items.forEach(item => {
+                const text = item.innerText.replace('+', '').trim();
+                const isSelected = tempSelectedSkills.some(s => s.name === text);
+                item.style.display = isSelected ? "none" : "flex";
+            });
+        }
+
+        function searchSkills() {
+            const filter = document.getElementById('skillSearch').value.toUpperCase();
+            const items = document.querySelectorAll('.suggest-item');
+            items.forEach(item => {
+                const text = item.innerText.replace('+', '').trim().toUpperCase();
+                const selected = tempSelectedSkills.includes(item.innerText.replace('+', '').trim());
+                item.style.display = (!selected && text.includes(filter)) ? "flex" : "none";
+            });
+        }
+
+        function saveSkills() {
+            const skillData = [];
+            const sliders = document.querySelectorAll('.skill-level-slider');
+            sliders.forEach(s => {
+                skillData.push({ name: s.getAttribute('data-skill'), level: parseInt(s.value) });
+            });
+
+            fetch('/api/save-skills', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: '<%= userId %>', skills: skillData })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) window.location.reload();
+                else alert('บันทึกไม่สำเร็จ');
+            });
+        }
+
+                // ดึง Element ของ Modal มาเก็บไว้
+        const editModal = document.getElementById('editProfileModal');
+
+        // ฟังก์ชันเปิด Modal
+        function openEditModal() {
+            editModal.classList.add('active');
+            // เพื่อความสะดวกในการใช้งาน เวลาเปิด Modal มาให้ focus ที่ input แรกทันที
+            document.getElementById('editFullName').focus();
+        }
+
+        // ฟังก์ชันปิด Modal
+        function closeEditModal() {
+            editModal.classList.remove('active');
+        }
+
+        // ปิด Modal เมื่อคลิกที่พื้นหลังดำ (ข้างนอกเนื้อหา Modal)
+        window.onclick = function(event) {
+            if (event.target == editModal) {
+                closeEditModal();
+            }
+        }
+
+        // ฟังก์ชันจำลองการบันทึกข้อมูล (onsubmit)
+        function saveProfileChanges(event) {
+            event.preventDefault(); // ป้องกันไม่ให้หน้าเว็บโหลดใหม่
+
+            // ดึงค่าใหม่จากแบบฟอร์ม
+            const newFullName = document.getElementById('editFullName').value;
+            const newEmail = document.getElementById('editEmail').value;
+            const newTel = document.getElementById('editTel').value;
+
+            // --- ส่วนนี้ให้คุณใส่ Logic สำหรับบันทึกข้อมูลไปยังฐานข้อมูลจริง ---
+            // ตัวอย่างเช่น ส่งค่าด้วย fetch API ไปยังหลังบ้าน
+            // console.log("กำลังบันทึกข้อมูลใหม่:", { newFullName, newEmail, newTel });
+
+            // จำลองการบันทึกสำเร็จ: แสดงข้อความแจ้งเตือน (สามารถเปลี่ยนเป็น Notification สวยๆ ได้)
+            alert("บันทึกข้อมูลเรียบร้อยแล้ว!");
+
+            // ปิด Modal หลังบันทึกสำเร็จ
+            closeEditModal();
+
+            // (Optional) อัปเดตข้อมูลที่แสดงอยู่บนหน้าจอทันทีโดยไม่ต้องรีโหลดหน้า
+            // เช่น: document.getElementById('displayFullName').innerText = newFullName;
+        }
+
+                // ดึง Element ของ Modal มาเก็บไว้
+        const combinedModal = document.getElementById('combinedEditModal');
+        const profileAvatar = document.getElementById('profileAvatar'); // รูปโปรไฟล์จริงบนหน้าจอ
+        const editAvatarPreview = document.getElementById('editAvatarPreview'); // รูปตัวอย่างใน Modal
+
+                // ฟังก์ชันเปิด Modal และดึงค่าจากหน้าจอไปใส่ในฟอร์ม
+        // ฟังก์ชันเปิด Modal และดึงค่าปัจจุบันมาแสดง
+        function openCombinedEditModal() {
+            const combinedModal = document.getElementById('combinedEditModal');
+            combinedModal.classList.add('active'); // หรือ style.display = 'flex' ตาม CSS ของคุณ
+
+            // --- 1. ดึงข้อมูลส่วนตัวมาใส่ใน Input ---
+            document.getElementById('editFullName').value = document.querySelector('.info-card h2').innerText.trim();
+            document.getElementById('editEmail').value = document.getElementById('displayEmail').innerText.trim();
+            document.getElementById('editTel').value = document.getElementById('displayTel').innerText.trim();
+
+            // --- 2. จัดการรูปภาพ Preview ใน Modal ---
+            const mainProfileImage = document.querySelector('.info-card img.avatar-l'); // รูปจริงที่หน้าจอหลัก (ถ้ามี)
+            const mainProfileCircle = document.getElementById('profileAvatarDisplay'); // วงกลมสีที่หน้าจอหลัก (ถ้ามี)
+            
+            const previewBox = document.getElementById('avatarPreviewBox'); // กล่อง Preview ใน Modal
+            const previewText = document.getElementById('editAvatarText'); // ตัวอักษร Preview ใน Modal
+            const previewImg = document.getElementById('editAvatarPreview'); // รูป Preview ใน Modal
+            const hiddenColorInput = document.getElementById('selectedColorInput'); // Input ซ่อนที่เก็บค่าสี
+
+            // ล้างค่า File Input ทุกครั้งที่เปิด
+            document.getElementById('editAvatarUpload').value = '';
+
+            // เช็ค Logic: ถ้าหน้าจอหลักกำลังแสดงรูปภาพ (img.avatar-l มีตัวตน)
+            if (mainProfileImage) {
+                // ดึง Source รูปจากหน้าจอหลักมาแสดงใน Modal
+                previewImg.src = mainProfileImage.src; 
+                previewImg.style.display = 'block'; // โชว์รูป
+                previewText.style.display = 'none'; // ซ่อนตัวอักษร
+                previewBox.style.backgroundColor = 'transparent'; // ล้างสีพื้นหลัง
+            } else if (mainProfileCircle) {
+                // ถ้าหน้าจอหลักกำลังแสดงวงกลมสี (profileAvatarDisplay มีตัวตน)
+                previewImg.style.display = 'none'; // ซ่อนรูป
+                previewText.style.display = 'flex'; // โชว์ตัวอักษร
+                
+                // ดึงสีและตัวอักษรจากหน้าจอหลักมาใส่
+                const currentColor = mainProfileCircle.style.backgroundColor;
+                previewBox.style.backgroundColor = currentColor;
+                previewText.innerText = mainProfileCircle.innerText.trim();
+                
+                // อัปเดต Input ซ่อนให้รู้ว่าตอนนี้ใช้สีอะไรอยู่
+                if (hiddenColorInput) hiddenColorInput.value = currentColor;
+            }
+        }
+
+        function closeCombinedEditModal() {
+            document.getElementById('combinedEditModal').classList.remove('active');
+        }
+
+        // ปิด Modal เมื่อคลิกที่พื้นหลังดำ (ข้างนอกเนื้อหา Modal)
+        window.onclick = function(event) {
+            if (event.target == combinedModal) {
+                closeCombinedEditModal();
+            }
+        }
+
+        // ฟังก์ชันแสดงตัวอย่างรูปภาพเมื่อผู้ใช้อัปโหลดไฟล์
+        // ฟังก์ชันตอนอัปโหลดรูป
+        function previewAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewText = document.getElementById('editAvatarText');
+                    const previewImg = document.getElementById('editAvatarPreview');
+                    
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block'; // โชว์รูป
+                    previewText.style.display = 'none'; // ซ่อนตัวอักษร
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // ฟังก์ชันเลือกสีพื้นหลัง (จากรายการตัวเลือก)
+        function setAvatarColor(color) {
+            const previewBox = document.getElementById('avatarPreviewBox');
+            const previewText = document.getElementById('editAvatarText');
+            const previewImg = document.getElementById('editAvatarPreview');
+
+            previewImg.style.display = 'none'; // ซ่อนรูป
+            previewText.style.display = 'flex'; // โชว์ตัวอักษร
+            previewBox.style.backgroundColor = color; // เปลี่ยนสีพื้นหลัง
+            
+            // ล้างค่า file input เพื่อให้รู้ว่าเลือกเป็นสีแทนรูป
+            document.getElementById('editAvatarUpload').value = "";
+            document.getElementById('selectedColorInput').value = color; // เพิ่มบรรทัดนี้
+        }
+
+        // ฟังก์ชันเลือกสีแบบกำหนดเอง
+        function setAvatarCustomColor(color) {
+            editAvatarPreview.src = ''; // ล้างรูปภาพ (ถ้ามี)
+            editAvatarPreview.style.backgroundColor = color; // ตั้งสีพื้นหลัง
+
+            // ทำเครื่องหมายสีแบบกำหนดเอง
+            const colorOptions = document.querySelectorAll('.color-option');
+            colorOptions.forEach(option => option.classList.remove('selected'));
+            document.querySelector('.custom-color-option').classList.add('selected');
+        }
+
+                // ฟังก์ชันบันทึกข้อมูลและอัปเดตหน้าจอ (Simulation)
+        function saveCombinedChanges(event) {
+
+            event.preventDefault();
+
+            const form = document.getElementById('combinedEditForm');
+            const formData = new FormData(form);
+            
+            formData.append('userId', '<%= userId %>');
+            
+            const fileInput = document.getElementById('editAvatarUpload');
+            const previewImg = document.getElementById('editAvatarPreview');
+            const previewBox = document.getElementById('avatarPreviewBox');
+
+            // --- ส่วนที่ต้องแก้ไข/เน้นย้ำคือตรงนี้ครับ ---
+
+            // 1. ตรวจสอบว่า "ตอนนี้ใน Modal โชว์รูปภาพอยู่หรือไม่" (ไม่ว่าจะรูปเก่าหรือรูปใหม่ที่เพิ่งเลือก)
+            const isShowingImage = (previewImg.style.display === 'block' && previewImg.src !== "");
+
+            // 2. ถ้ามีการเลือกไฟล์ใหม่ (Upload รูปใหม่)
+            if (fileInput.files.length > 0) {
+                formData.delete('avatarColor'); // ลบค่าสีทิ้ง เพื่อบังคับใช้รูปใหม่
+            } 
+            // 3. ถ้าไม่ได้อัปโหลดใหม่ แต่หน้าจอ "ยังโชว์รูปเดิม" อยู่
+            else if (isShowingImage) {
+                // บรรทัดนี้สำคัญมาก! ต้องลบ avatarColor ออก เพื่อไม่ให้ SQL ไปอัปเดตทับรูปเดิม
+                formData.delete('avatarColor'); 
+                
+                // ส่ง Flag ไปบอก Backend ว่า "ไม่ต้องเปลี่ยนรูป/สีนะ ใช้ของเดิม"
+                formData.append('useExistingAvatar', 'true');
+            }
+            // 4. กรณีสุดท้าย: ถ้าหน้าจอไม่โชว์รูป (แปลว่าผู้ใช้จงใจคลิกเลือกสีพื้นหลัง)
+            else {
+                // ปล่อยให้ formData ส่ง avatarColor ไปตามปกติ
+            }
+
+            // ส่วนการ fetch ข้อมูลเหมือนเดิม...
+            fetch('/api/update-profile', {
+                method: 'POST',
+                body: formData 
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert('บันทึกข้อมูลสำเร็จแล้ว!');
+                    window.location.reload(); 
+                } else {
+                    alert('เกิดข้อผิดพลาด: ' + (data.message || 'ไม่สามารถบันทึกได้'));
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                alert('ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ได้');
+            });
+        }
+
+        function formatPhoneNumber(input) {
+            // 1. ลบอักขระที่ไม่ใช่ตัวเลขออกให้หมด
+            let number = input.value.replace(/\D/g, '');
+            
+            // 2. จำกัดให้เหลือแค่ 10 หลัก (กรณี copy มาวาง)
+            number = number.substring(0, 10);
+            
+            // 3. จัดรูปแบบ 000-000-0000
+            let formatted = "";
+            if (number.length > 0) {
+                if (number.length <= 3) {
+                    formatted = number;
+                } else if (number.length <= 6) {
+                    formatted = number.substring(0, 3) + "-" + number.substring(3);
+                } else {
+                    formatted = number.substring(0, 3) + "-" + number.substring(3, 6) + "-" + number.substring(6);
+                }
+            }
+            
+            // 4. ใส่ค่าที่จัดรูปแบบแล้วกลับเข้าไปใน input
+            input.value = formatted;
+        }
+
+        window.onclick = (e) => { if (e.target == modal) closeModal(); }
+    </script>
+</body>
+</html>

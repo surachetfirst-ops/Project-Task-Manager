@@ -1,0 +1,119 @@
+/* คอนเทนเนอร์หลัก */
+.icon-btn-container {
+    position: relative;
+    cursor: pointer;
+}
+
+/* สไตล์ Dropdown แจ้งเตือน */
+.notif-dropdown {
+    position: absolute;
+    top: 50px;
+    right: 0;
+    width: 320px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    display: none; /* ซ่อนไว้ก่อน */
+    z-index: 1000;
+    border: 1px solid #eee;
+}
+
+/* เมื่อกดเปิด */
+.icon-btn-container.active .notif-dropdown {
+    display: block;
+    animation: fadeInDown 0.2s ease-out;
+}
+
+.notif-header {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notif-header strong { font-size: 15px; }
+.notif-header a { font-size: 12px; color: #6366f1; text-decoration: none; }
+
+.notif-list { max-height: 350px; overflow-y: auto; }
+
+.notif-item {
+    padding: 15px;
+    display: flex;
+    gap: 12px;
+    border-bottom: 1px solid #f8f9fa;
+    transition: background 0.2s;
+}
+
+.notif-item:hover { background: #f8fafc; }
+.notif-item.unread { background: #f0f4ff; }
+
+.notif-icon {
+    width: 35px;
+    height: 35px;
+    background: #eef2ff;
+    color: #6366f1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.notif-content p { font-size: 13px; margin: 0; color: #333; line-height: 1.4; }
+.notif-content span { font-size: 11px; color: #94a3b8; }
+
+.notif-footer { padding: 12px; text-align: center; border-top: 1px solid #eee; }
+.notif-footer a { font-size: 13px; color: #64748b; text-decoration: none; font-weight: 500; }
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* คอนเทนเนอร์หลักของแจ้งเตือน */
+#notif-trigger .notif-dropdown {
+    display: none; /* ซ่อนไว้เป็นค่าเริ่มต้น */
+    position: absolute;
+    top: 55px;
+    right: 0;
+    width: 320px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    z-index: 1000;
+    border: 1px solid #eee;
+}
+
+/* เมื่อมีการคลิก (เติมคลาส active ด้วย JS) ให้แสดงผล */
+#notif-trigger.active .notif-dropdown {
+    display: block;
+    animation: fadeInDown 0.2s ease-out;
+}
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+
+.notif-list {
+    max-height: 350px;
+    overflow-y: auto;    /* ให้เลื่อนแนวตั้งได้ปกติ */
+    overflow-x: hidden;  /* ✅ ห้ามเกิด Scrollbar แนวนอนเด็ดขาด */
+}
+
+.notif-item {
+    transition: all 0.2s ease;
+    width: 100%;         /* มั่นใจว่ากว้างเต็มพื้นที่ */
+    box-sizing: border-box; 
+}
+
+.notif-item:hover {
+    background-color: #f8fafc !important;
+    transform: translateX(4px); /* ขยับได้เหมือนเดิม แต่จะไม่ทะลุขอบ */
+}
+
+.notif-item.unread {
+    border-left: 3px solid #6366f1; /* ขีดสีม่วงหน้าการแจ้งเตือนที่ยังไม่ได้อ่าน */
+}

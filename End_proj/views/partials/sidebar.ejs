@@ -1,0 +1,27 @@
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+        <div class="logo-area">
+            <i class="fas fa-project-diagram"></i>
+            <!--<span class="logo-text">PTMS</span>-->
+        </div>
+    </div>
+    <nav class="nav-menu">
+        <div class="nav-label">MAIN</div>
+        <a href="/dashboard?userid=<%= userId %>" class="nav-item <%= (currentPage === 'dashboard') ? 'active' : '' %>">
+            <i class="fas fa-home"></i> <span>Home</span>
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-list-ul"></i> <span>My work</span>
+        </a>
+        
+        <div class="nav-label">FAVORITES</div>
+        <a href="#" class="nav-item">
+            <i class="fas fa-star"></i> <span>Project Alpha</span>
+        </a>
+        
+        <div class="nav-label">WORKSPACES</div>
+        <a href="#" class="nav-item">
+            <i class="fas fa-briefcase"></i> <span>Main workspace</span>
+        </a>
+    </nav>
+</aside>

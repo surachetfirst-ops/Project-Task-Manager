@@ -1,0 +1,504 @@
+/* =========================================
+   1. Layout & Main Structure
+   ========================================= */
+
+/* คอนเทนเนอร์หลักที่ครอบเนื้อหาทั้งหมด */
+.content {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+/* สร้าง Layout แบ่ง 2 ฝั่ง 22:78 */
+.team-management-layout {
+    display: flex;
+    width: 100%;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.05);
+    min-height: calc(100vh - 120px);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+/* ฝั่งซ้าย: ข้อมูลและเครื่องมือค้นหา */
+.team-info-aside {
+    flex: 0 0 22%; 
+    padding: 40px 25px;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* เส้นคั่นแนวตั้ง */
+.vertical-divider {
+    width: 1px;
+    background-color: #f1f5f9;
+    margin: 40px 0;
+    align-self: stretch;
+}
+
+/* ฝั่งขวา: รายชื่อทีม */
+.team-list-section {
+    flex: 1; 
+    padding: 40px;
+    background-color: #fcfcfd;
+}
+
+/* =========================================
+   2. Typography & Header Elements
+   ========================================= */
+
+.header-left h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 10px;
+}
+
+.header-left p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   3. Search & Buttons
+   ========================================= */
+
+.search-action-area {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.search-box-team {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box; 
+}
+
+.search-box-team input {
+    width: 100%;
+    padding: 12px 15px 12px 42px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box; 
+    transition: all 0.3s ease;
+}
+
+.search-box-team input:focus {
+    border-color: #6366f1;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.search-box-team i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none; 
+}
+
+.btn-save {
+    width: 100%; 
+    padding: 14px;
+    background-color: #6366f1;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    box-sizing: border-box; 
+    transition: all 0.2s ease;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-save:hover {
+    background-color: #4f46e5;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+}
+
+/* =========================================
+   4. Team List View (Main Content)
+   ========================================= */
+
+.team-row-header {
+    display: grid;
+    grid-template-columns: 3fr 1.2fr 1.5fr 1.5fr 50px;
+    padding: 15px 25px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    font-weight: 700;
+    color: #475569;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 15px;
+}
+
+.team-row-item {
+    display: grid;
+    grid-template-columns: 3fr 1.2fr 1.5fr 1.5fr 50px;
+    align-items: center;
+    padding: 20px 25px;
+    background: #fff;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #f1f5f9;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.team-row-item:hover {
+    border-color: #6366f1;
+    transform: translateX(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.team-name { font-weight: 700; color: #1e293b; font-size: 16px; }
+
+.member-badge {
+    background: #eef2ff;
+    color: #6366f1;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================================
+   5. Modal Structure & UI
+   ========================================= */
+
+.modal-overlay {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    padding: 20px;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal-content {
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    width: 500px;
+    max-width: 100%;
+    overflow: hidden;
+    animation: modalSlideUp 0.3s ease-out;
+}
+
+.modal-content.large { width: 900px; }
+
+@keyframes modalSlideUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    padding: 25px;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 { margin: 0; font-size: 18px; font-weight: 800; color: #1e293b; }
+
+.close-btn { font-size: 24px; color: #94a3b8; cursor: pointer; transition: 0.2s; }
+.close-btn:hover { color: #ef4444; }
+
+.modal-body { padding: 25px; }
+
+.form-group { margin-bottom: 20px; }
+
+.form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 8px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    background: #f8fafc;
+    box-sizing: border-box;
+}
+
+.modal-footer {
+    padding: 20px 25px;
+    background: #f8fafc;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* =========================================
+   6. Select2 Custom Styling (Tag กับ X อยู่ขวา)
+   ========================================= */
+
+/* ปรับแต่งช่อง Multi-select */
+.select2-container--default .select2-selection--multiple {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 4px 8px !important;
+    min-height: 50px !important;
+    background-color: #f8fafc !important;
+    transition: all 0.2s;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: #6366f1 !important;
+    background-color: #fff !important;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1) !important;
+}
+
+/* สไตล์ของ Chip/Tag สมาชิก (X อยู่ขวา) */
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    display: inline-flex !important;
+    align-items: center;
+    background-color: #dbeafe !important;
+    border: none !important;
+    color: #1e40af !important;
+    border-radius: 6px !important;
+    padding: 6px 12px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    margin-top: 6px !important;
+    margin-right: 8px !important;
+    gap: 8px;
+}
+
+/* ปุ่มกากบาทลบใน Chip (ย้ายไปขวา) */
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+    position: static !important; /* ปลดล็อคจากด้านซ้าย */
+    order: 2; /* ให้อยู่หลังชื่อ */
+    color: #1e40af !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 16px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    cursor: pointer;
+}
+
+.select2-selection__choice__display {
+    order: 1; /* ชื่ออยู่หน้ากากบาท */
+    padding: 0 !important;
+}
+
+.select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+    color: #ef4444 !important;
+}
+
+/* =========================================
+   7. Tables, Badges & Search Helpers
+   ========================================= */
+
+.styled-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.styled-table th {
+    text-align: left;
+    padding: 15px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.styled-table td { padding: 15px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+
+.status-badge {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-badge.pending { 
+    background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; 
+}
+
+.status-badge.active { 
+    background: #dcfce7; color: #166534; border: 1px solid #86efac; 
+}
+
+.btn-cancel {
+    background: #fee2e2;
+    color: #ef4444;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary {
+    background: #ffffff;          /* เปลี่ยนพื้นหลังเป็นสีขาวเพื่อให้ตัดกับเส้นขอบ */
+    color: #475569;               /* สีตัวอักษรเทาเข้ม */
+    border: 1px solid #e2e8f0;    /* เพิ่มเส้นขอบสีเทาอ่อนให้มองเห็นชัดเจน */
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;    /* เพิ่มความนุ่มนวลเวลาขยับเมาส์ */
+}
+
+/* เพิ่มสถานะเมื่อเอาเมาส์ไปชี้ (Hover) เพื่อให้ดูเหมือนปุ่มจริงๆ */
+.btn-secondary:hover {
+    background: #f8fafc;          /* เปลี่ยนสีพื้นหลังเล็กน้อยตอนชี้ */
+    border-color: #cbd5e1;        /* ให้เส้นขอบเข้มขึ้น */
+    color: #1e293b;               /* ให้ตัวอักษรเข้มขึ้น */
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05); /* เพิ่มเงาบางๆ ให้ดูมีมิติ */
+}
+
+/* จัดระเบียบช่อง Search ภายใน Select2 */
+.select2-search__field {
+    margin-top: 7px !important;
+    margin-left: 5px !important;
+    font-family: inherit;
+    font-size: 14px !important;
+}
+
+/* Dropdown ต้องอยู่บนสุด */
+.select2-container {
+    z-index: 9999 !important;
+}
+
+/* ข้อความแจ้งเตือนกรณีหาไม่เจอ */
+.select2-results__message {
+    padding: 15px;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* ช่อง Box หลัก */
+.select2-container--default .select2-selection--multiple {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 8px !important;
+    min-height: 40px !important; /* ความสูงที่ดูพอดี */
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 12px !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+}
+
+/* แก้ไขปัญหาตัวอักษร "พิมพ์..." ขาด และปัญหาการซ้อนกัน */
+.select2-search--inline {
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.select2-search--inline .select2-search__field {
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    height: 30px !important; /* บีบความสูงตัว input */
+    line-height: 30px !important; /* จัดตัวอักษรกึ่งกลางแนวตั้ง */
+    width: 100% !important; /* บังคับยาว 100% เพื่อให้ Placeholder แสดงครบ */
+    background: transparent !important;
+    border: none !important;
+    color: #475569 !important;
+}
+
+/* ปรับสี Placeholder ให้ดูสะอาด */
+.select2-search--inline .select2-search__field::placeholder {
+    color: #94a3b8 !important;
+}
+
+/* ปรับแต่ง Tag (Choice) ที่เลือกแล้วให้สวยงาม */
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background-color: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 6px !important;
+    padding: 2px 8px !important;
+    margin: 3px 5px 3px 0 !important;
+    font-size: 13px !important;
+    display: flex;
+    align-items: center;
+}
+
+/* นำปุ่มกากบาท X ล้างค่าออก */
+.select2-selection__clear {
+    display: none !important;
+}
+
+
+/* ปุ่มเปลี่ยน Leader  */
+.badge-leader {
+    background: #eef2ff;
+    color: #6366f1;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    border: 1px solid #c7d2fe;
+}
+
+/* จำกัดความสูงของพื้นที่ตารางสมาชิก และให้มี Scroll bar เมื่อสมาชิกเยอะ */
+.modal-body {
+    max-height: 450px; /* ปรับความสูงได้ตามความเหมาะสม */
+    overflow-y: auto;  /* ให้มี Scroll bar แนวตั้ง */
+    padding-right: 10px; /* เพิ่มพื้นที่ด้านขวานิดหน่อยไม่ให้ Scroll bar ทับเนื้อหา */
+}
+
+/* ปรับแต่งความสวยงามของ Scroll bar (สำหรับ Chrome, Safari, Edge) */
+.modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 10px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* ทำให้หัวตารางค้างอยู่ด้านบนเวลา Scroll */
+.styled-table thead {
+    position: sticky;
+    top: -25px; /* ปรับให้พอดีกับ padding ของ modal-body */
+    z-index: 10;
+    background: #f8fafc;
+}

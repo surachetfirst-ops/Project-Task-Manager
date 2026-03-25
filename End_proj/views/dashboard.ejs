@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<%- include('partials/header') %> <body class="dashboard-body">
+    <div class="dashboard-layout"> <%- include('partials/sidebar') %>
+
+        <div class="main-container">
+            
+            <%- include('partials/topbar') %>
+
+            <main class="content">
+                <div class="content-header">
+                    <h2>รายการโครงการของคุณ</h2>
+                    <button class="btn-create" onclick="location.href='/project/create'">+ สร้างโครงการใหม่</button>
+                </div>
+
+                <div class="project-grid">
+                    <% if (projects && projects.length > 0) { %>
+                        <% projects.forEach(project => { %>
+                        <div class="p-card">
+                            <div class="p-card-status">
+                                <i class="fas fa-folder"></i>
+                                <span class="status-tag"><%= project.Status %></span>
+                            </div>
+                            <h3 class="p-title"><%= project.Pro_Name %></h3>
+                            <p class="p-desc"><%= project.Pro_Details %></p>
+                            <div class="p-info">
+                                <span>สร้างเมื่อ: <%= project.Creat_Date.toLocaleDateString() %></span>
+                                <a href="/project/<%= project.ProjectID %>" class="open-link">เปิดดู</a>
+                            </div>
+                        </div>
+                        <% }) %>
+                    <% } else { %>
+                        <div class="empty-state">
+                            <p>ยังไม่มีโครงการในระบบ</p>
+                        </div>
+                    <% } %>
+                </div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>
